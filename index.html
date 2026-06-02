@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kids Clothing BST Wiki</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff; --bg2: #f5f5f3; --bg3: #eeede9;
+    --text: #1a1a1a; --text2: #555550; --text3: #999990;
+    --border: rgba(0,0,0,0.12); --border2: rgba(0,0,0,0.22);
+    --info-bg: #e6f1fb; --info-border: rgba(24,95,165,0.35); --info-text: #0c447c;
+    --success-bg: #eaf3de; --success-text: #27500a;
+    --warn-bg: #faeeda; --warn-text: #633806;
+    --danger-bg: #fcebeb; --danger-text: #791f1f;
+    --radius: 8px; --radius-lg: 12px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a; --bg2: #252523; --bg3: #2e2e2b;
+      --text: #f0efe9; --text2: #aaa99e; --text3: #6e6d66;
+      --border: rgba(255,255,255,0.1); --border2: rgba(255,255,255,0.2);
+      --info-bg: #0c2a45; --info-border: rgba(55,138,221,0.4); --info-text: #85b7eb;
+      --success-bg: #173404; --success-text: #c0dd97;
+      --warn-bg: #412402; --warn-text: #fac775;
+      --danger-bg: #501313; --danger-text: #f09595;
+    }
+  }
+  body { font-family: var(--font); font-size: 15px; color: var(--text); background: var(--bg); min-height: 100vh; }
+  .container { max-width: 960px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+  .subtitle { font-size: 13px; color: var(--text3); margin-bottom: 1.5rem; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+  .tab { background: transparent; border: 1px solid var(--border2); border-radius: var(--radius); padding: 7px 14px; font-size: 13px; cursor: pointer; color: var(--text2); font-family: var(--font); }
+  .tab.active { background: var(--info-bg); border-color: var(--info-border); color: var(--info-text); font-weight: 500; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .filter-row { display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; align-items: center; }
+  .filter-row input, .filter-row select { padding: 7px 10px; border: 1px solid var(--border2); border-radius: var(--radius); font-size: 13px; background: var(--bg); color: var(--text); font-family: var(--font); }
+  .filter-row input { flex: 1; min-width: 150px; }
+  .brand-count { font-size: 11px; color: var(--text3); white-space: nowrap; }
+  .brand-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+  .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+  .card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.1rem; }
+  .brand-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .dot { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 500; font-size: 11px; flex-shrink: 0; }
+  .sq-dot { width: 36px; height: 36px; border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-weight: 500; font-size: 11px; flex-shrink: 0; }
+  .brand-name { font-size: 14px; font-weight: 500; }
+  .brand-meta { font-size: 11px; color: var(--text2); margin-top: 1px; }
+  .rlabel { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text3); margin-bottom: 4px; margin-top: 8px; }
+  .rtags { display: flex; flex-wrap: wrap; gap: 3px; }
+  .rtag { font-size: 11px; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 2px 7px; color: var(--text2); }
+  .price-row { font-size: 11px; color: var(--text3); margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .small-btn { border: 1px solid var(--border2); border-radius: var(--radius); padding: 3px 8px; cursor: pointer; background: transparent; font-size: 11px; color: var(--text2); font-family: var(--font); }
+  .small-btn:hover { color: var(--text); background: var(--bg2); }
+  .brand-pills { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 8px; }
+  .bpill { font-size: 10px; border: 1px solid var(--border); border-radius: var(--radius); padding: 2px 6px; color: var(--text2); background: var(--bg2); }
+  .shop-link { font-size: 12px; color: var(--info-text); text-decoration: none; }
+  .shop-link:hover { text-decoration: underline; }
+  .ships-badge { font-size: 11px; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 2px 7px; color: var(--text3); }
+  .section-title { font-size: 16px; font-weight: 500; margin-bottom: 3px; }
+  .section-sub { font-size: 12px; color: var(--text2); margin-bottom: 1rem; }
+  .chat-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .msg { padding: 11px 13px; border-radius: var(--radius-lg); font-size: 13px; line-height: 1.6; }
+  .msg.assistant { background: var(--bg2); border: 1px solid var(--border); }
+  .msg.user { background: var(--info-bg); border: 1px solid var(--info-border); color: var(--info-text); align-self: flex-end; max-width: 85%; }
+  .msg.loading { background: var(--bg2); border: 1px solid var(--border); color: var(--text3); font-style: italic; }
+  .input-row { display: flex; gap: 8px; margin-top: 8px; }
+  .input-row input { flex: 1; padding: 9px 11px; border: 1px solid var(--border2); border-radius: var(--radius); font-size: 13px; background: var(--bg); color: var(--text); font-family: var(--font); }
+  .input-row button, .add-row button { border: 1px solid var(--border2); border-radius: var(--radius); padding: 9px 14px; cursor: pointer; background: transparent; font-size: 13px; color: var(--text); font-family: var(--font); }
+  .input-row button:hover, .add-row button:hover { background: var(--bg2); }
+  .qbtn { border: 1px solid var(--border2); border-radius: var(--radius); padding: 4px 9px; cursor: pointer; background: transparent; color: var(--text2); font-size: 11px; margin: 2px; font-family: var(--font); }
+  .qbtn:hover { background: var(--bg2); color: var(--text); }
+  .alert-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 0.9rem 1.1rem; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .ast { font-size: 11px; padding: 2px 7px; border-radius: var(--radius); font-weight: 500; white-space: nowrap; }
+  .s-p { background: var(--bg2); color: var(--text3); }
+  .s-c { background: var(--warn-bg); color: var(--warn-text); }
+  .s-s { background: var(--danger-bg); color: var(--danger-text); }
+  .s-o { background: var(--success-bg); color: var(--success-text); }
+  .add-row { display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .add-row input, .add-row select { padding: 7px 10px; border: 1px solid var(--border2); border-radius: var(--radius); font-size: 13px; background: var(--bg); color: var(--text); font-family: var(--font); }
+  .wl-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); gap: 10px; }
+  .wl-item:last-child { border-bottom: none; }
+  .rm { background: none; border: none; cursor: pointer; color: var(--text3); font-size: 18px; padding: 2px 5px; flex-shrink: 0; font-family: var(--font); }
+  .rm:hover { color: var(--danger-text); }
+  .divider { height: 1px; background: var(--border); margin: 12px 0; }
+  .api-note { font-size: 11px; color: var(--text3); margin-top: 10px; padding: 8px 10px; background: var(--bg2); border-radius: var(--radius); border: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Kids Clothing BST Wiki</h1>
+  <p class="subtitle">Brand directory · Small shop retailers · Sale alerts · BST valuation · Watchlist</p>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('wiki')">&#128218; Brands</button>
+    <button class="tab" onclick="switchTab('shops')">&#127978; Small shops</button>
+    <button class="tab" onclick="switchTab('alerts')">&#128276; Sale alerts</button>
+    <button class="tab" onclick="switchTab('bst')">&#127991; BST valuation</button>
+    <button class="tab" onclick="switchTab('watchlist')">&#10084; Watchlist</button>
+  </div>
+
+  <!-- BRANDS -->
+  <div id="wiki" class="section active">
+    <div class="filter-row">
+      <input id="search" placeholder="Search brands..." oninput="filterBrands()" />
+      <select id="rf" onchange="filterBrands()">
+        <option value="all">All regions</option>
+        <option value="US">US brands</option>
+        <option value="Europe">European</option>
+        <option value="Australia">Australian</option>
+        <option value="Scandinavia">Scandinavian</option>
+      </select>
+      <select id="pf" onchange="filterBrands()">
+        <option value="all">All prices</option>
+        <option value="budget">Budget</option>
+        <option value="mid">Mid</option>
+        <option value="luxury">Luxury</option>
+      </select>
+      <span class="brand-count" id="brand-count"></span>
+    </div>
+    <div class="brand-grid" id="brand-grid"></div>
+  </div>
+
+  <!-- SMALL SHOPS -->
+  <div id="shops" class="section">
+    <p class="section-title">Small shop retailers</p>
+    <p class="section-sub">Verified independent boutiques — with direct links and the brands they carry.</p>
+    <div class="filter-row">
+      <input id="shop-search" placeholder="Search shops or brands they carry..." oninput="filterShops()" />
+      <select id="shop-region" onchange="filterShops()">
+        <option value="all">All</option>
+        <option value="US">US shops</option>
+        <option value="UK">UK shops</option>
+      </select>
+    </div>
+    <div class="shop-grid" id="shop-grid"></div>
+  </div>
+
+  <!-- SALE ALERTS -->
+  <div id="alerts" class="section">
+    <p class="section-title">Sale alerts</p>
+    <p class="section-sub">Add a brand or shop then hit "Check now" to run a live web search for current sales.</p>
+    <div class="add-row">
+      <input id="alert-input" placeholder="Brand or retailer name" style="flex:1;min-width:150px;" />
+      <select id="alert-region">
+        <option value="US">US</option>
+        <option value="UK">UK</option>
+        <option value="both">Both</option>
+      </select>
+      <button onclick="addAlert()">+ Add</button>
+    </div>
+    <div id="alert-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+    <p class="api-note">Requires an Anthropic API key set as <code>window.ANTHROPIC_KEY</code> or entered in the BST Valuation tab.</p>
+  </div>
+
+  <!-- BST VALUATION -->
+  <div id="bst" class="section">
+    <p class="section-title">BST valuation</p>
+    <p class="section-sub">Include brand, item name, size, season if known, and condition: NWT / EUC / GUC / VGUC / PLAY.</p>
+    <div style="margin-bottom:10px;">
+      <label style="font-size:12px;color:var(--text2);">Anthropic API key (stored locally, never sent anywhere except api.anthropic.com):</label>
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <input type="password" id="api-key-input" placeholder="sk-ant-..." style="flex:1;padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius);font-size:13px;background:var(--bg);color:var(--text);font-family:var(--font);" oninput="saveKey()" />
+        <span id="key-status" style="font-size:12px;color:var(--text3);align-self:center;"></span>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="chat-wrap" id="bst-chat">
+      <div class="msg assistant">Hi! Tell me what you're listing and I'll search recent Poshmark, eBay, and Mercari sold comps to give you a realistic BST price range.</div>
+    </div>
+    <div style="margin-top:8px;">
+      <span style="font-size:11px;color:var(--text3);">Examples: </span>
+      <button class="qbtn" onclick="bstQ('Bobo Choses tomato velvet dress size 4-5Y 2023 EUC')">Bobo dress EUC</button>
+      <button class="qbtn" onclick="bstQ('Mini Rodini panda sweatshirt 116/122 GUC')">Mini Rodini GUC</button>
+      <button class="qbtn" onclick="bstQ('Misha and Puff popcorn sweater 2-3Y EUC')">Misha & Puff EUC</button>
+      <button class="qbtn" onclick="bstQ('The Campamento floral dress size 4-5Y EUC')">The Campamento EUC</button>
+      <button class="qbtn" onclick="bstQ('Konges Slojd swimsuit 3-4Y NWT')">Konges Sløjd NWT</button>
+      <button class="qbtn" onclick="bstQ('Weekend House Kids striped tee 4-5Y GUC')">Weekend House Kids GUC</button>
+    </div>
+    <div class="input-row">
+      <input id="bst-input" placeholder="e.g. Jellymallow ice cream set 3-4Y EUC..." onkeydown="if(event.key==='Enter')sendBst()" />
+      <button onclick="sendBst()">Ask &#8599;</button>
+    </div>
+  </div>
+
+  <!-- WATCHLIST -->
+  <div id="watchlist" class="section">
+    <p class="section-title">Watchlist</p>
+    <p class="section-sub">Save items you're hunting for or tracking to sell.</p>
+    <div class="add-row">
+      <input id="wl-brand" placeholder="Brand" style="width:120px;flex:none;" />
+      <input id="wl-item" placeholder="Item description" style="flex:1;min-width:110px;" />
+      <input id="wl-size" placeholder="Size" style="width:65px;flex:none;" />
+      <button onclick="addWL()">+ Add</button>
+    </div>
+    <div id="wl-list"></div>
+    <p id="wl-empty" style="font-size:12px;color:var(--text3);padding:0.5rem 0;">No items yet.</p>
+  </div>
+</div>
+
+<script>
+const DC = {
+  purple:{bg:'#EEEDFE',c:'#3C3489'}, teal:{bg:'#E1F5EE',c:'#085041'},
+  coral:{bg:'#FAECE7',c:'#712B13'}, pink:{bg:'#FBEAF0',c:'#72243E'},
+  amber:{bg:'#FAEEDA',c:'#633806'}, blue:{bg:'#E6F1FB',c:'#0C447C'},
+  green:{bg:'#EAF3DE',c:'#27500A'}, gray:{bg:'#F1EFE8',c:'#444441'}
+};
+
+const BRANDS = [
+  {name:"Ace and Jig",origin:"USA",region:"US",dot:"coral",price:"$60–$180",tier:"mid",us:["aceandjig.com","Garland & Fox","Clover"],uk:["Smallable","Very limited"]},
+  {name:"All Smalls Co",origin:"Australia",region:"Australia",dot:"teal",price:"$30–$90",tier:"mid",us:["allsmalls.co"],uk:["allsmalls.co"]},
+  {name:"Apolina",origin:"UK",region:"Europe",dot:"pink",price:"$50–$180",tier:"mid",us:["Maisonette","Garland & Fox"],uk:["apolina.co.uk","My Mini Wardrobe","Smallable","Junior Edition"]},
+  {name:"Arsène et les Pipelettes",origin:"France",region:"Europe",dot:"purple",price:"$40–$130",tier:"mid",us:["Maisonette","Ladida"],uk:["Smallable","My Mini Wardrobe"]},
+  {name:"Banana Valentine",origin:"USA",region:"US",dot:"amber",price:"$35–$100",tier:"mid",us:["bananavalentine.com"],uk:["Very limited"]},
+  {name:"Bebe Organic",origin:"Germany",region:"Europe",dot:"green",price:"$30–$90",tier:"mid",us:["bebe-organic.com"],uk:["bebe-organic.com","Smallable"]},
+  {name:"Blinky",origin:"Netherlands",region:"Europe",dot:"blue",price:"$25–$80",tier:"budget",us:["Direct from site"],uk:["Smallable","My Mini Wardrobe"]},
+  {name:"Bobo Choses",origin:"Spain",region:"Europe",dot:"purple",price:"$35–$150",tier:"mid",us:["bobo-choses.com","Maisonette","Garland & Fox","Ladida","Little-ish","JellyBeanz Kids"],uk:["bobo-choses.com","My Mini Wardrobe","Smallable","Junior Edition","Petite Belle"]},
+  {name:"By Billie",origin:"Australia",region:"Australia",dot:"coral",price:"$30–$95",tier:"mid",us:["bybillie.com.au"],uk:["bybillie.com.au"]},
+  {name:"Claude and Co",origin:"Australia",region:"Australia",dot:"teal",price:"$35–$110",tier:"mid",us:["claudeandco.com.au"],uk:["claudeandco.com.au"]},
+  {name:"Das ist Maurice",origin:"Germany",region:"Europe",dot:"amber",price:"$30–$90",tier:"mid",us:["dasistmaurice.com"],uk:["Smallable","dasistmaurice.com"]},
+  {name:"Donsje",origin:"Netherlands",region:"Europe",dot:"pink",price:"$40–$120",tier:"mid",us:["donsje.com","Maisonette","Garland & Fox"],uk:["donsje.com","Smallable","Childrensalon"]},
+  {name:"Duns",origin:"Sweden",region:"Scandinavia",dot:"green",price:"$25–$80",tier:"budget",us:["dunssverige.se"],uk:["dunssverige.se","My Mini Wardrobe","Smallable"]},
+  {name:"Fish & Kids",origin:"Spain",region:"Europe",dot:"blue",price:"$30–$100",tier:"mid",us:["fishandkids.com","Maisonette"],uk:["Smallable","fishandkids.com","Junior Edition","Petite Belle"]},
+  {name:"Flöss",origin:"Denmark",region:"Scandinavia",dot:"teal",price:"$30–$100",tier:"mid",us:["Limited US boutiques"],uk:["Smallable","My Mini Wardrobe"]},
+  {name:"Fostered Collection",origin:"USA",region:"US",dot:"coral",price:"$35–$100",tier:"mid",us:["fosteredcollection.com"],uk:["Very limited"]},
+  {name:"Fresh Dinosaurs",origin:"Spain",region:"Europe",dot:"green",price:"$25–$85",tier:"budget",us:["freshdinosaurs.com","Maisonette"],uk:["Smallable","My Mini Wardrobe"]},
+  {name:"Fruit & Feelings",origin:"Netherlands",region:"Europe",dot:"amber",price:"$30–$90",tier:"mid",us:["fruitandfeelings.com"],uk:["Smallable","My Mini Wardrobe"]},
+  {name:"Goldie and Ace",origin:"Australia",region:"Australia",dot:"purple",price:"$30–$100",tier:"mid",us:["goldieandace.com"],uk:["goldieandace.com"]},
+  {name:"Gorman Kids",origin:"Australia",region:"Australia",dot:"coral",price:"$35–$120",tier:"mid",us:["gormanshop.com.au"],uk:["gormanshop.com.au"]},
+  {name:"Halcyon Nights",origin:"Australia",region:"Australia",dot:"blue",price:"$30–$90",tier:"mid",us:["halcyonnights.com.au"],uk:["halcyonnights.com.au"]},
+  {name:"Hello Simone",origin:"Denmark",region:"Scandinavia",dot:"pink",price:"$35–$110",tier:"mid",us:["hellosimone.dk"],uk:["Smallable","My Mini Wardrobe"]},
+  {name:"Hilde and Co",origin:"Norway",region:"Scandinavia",dot:"teal",price:"$40–$120",tier:"mid",us:["hildeandco.no"],uk:["hildeandco.no","Smallable"]},
+  {name:"Hugo loves Tiki",origin:"France",region:"Europe",dot:"amber",price:"$30–$90",tier:"mid",us:["hugolovestiki.com","Maisonette"],uk:["Smallable","Petite Belle"]},
+  {name:"Jellymallow",origin:"Netherlands",region:"Europe",dot:"purple",price:"$30–$100",tier:"mid",us:["jellymallow.com","JellyBeanz Kids"],uk:["Smallable","Junior Edition","Petite Belle"]},
+  {name:"Kalinka",origin:"France",region:"Europe",dot:"coral",price:"$35–$110",tier:"mid",us:["Maisonette","JellyBeanz Kids"],uk:["Smallable","Junior Edition"]},
+  {name:"Konges Sløjd",origin:"Denmark",region:"Scandinavia",dot:"blue",price:"$25–$100",tier:"mid",us:["kongesslojd.com","Maisonette","Garland & Fox","Little-ish"],uk:["kongesslojd.com","Smallable","Childrensalon","Junior Edition"]},
+  {name:"Koko Momo",origin:"Netherlands",region:"Europe",dot:"green",price:"$30–$95",tier:"mid",us:["kokomomo.nl"],uk:["Smallable","My Mini Wardrobe"]},
+  {name:"Little Bird",origin:"UK",region:"Europe",dot:"pink",price:"$20–$70",tier:"budget",us:["Limited US retail"],uk:["mothercare.com","Next"]},
+  {name:"Little Man Happy",origin:"Portugal",region:"Europe",dot:"teal",price:"$30–$90",tier:"mid",us:["littlemanhappy.com"],uk:["littlemanhappy.com","Smallable"]},
+  {name:"Loir",origin:"France",region:"Europe",dot:"amber",price:"$40–$120",tier:"mid",us:["loir-kids.com","Maisonette"],uk:["Smallable","My Mini Wardrobe"]},
+  {name:"Mabli",origin:"Wales/UK",region:"Europe",dot:"coral",price:"$35–$110",tier:"mid",us:["mabliknits.com","Maisonette"],uk:["mabliknits.com","My Mini Wardrobe","Childrensalon","Junior Edition"]},
+  {name:"Mabo",origin:"USA",region:"US",dot:"purple",price:"$30–$100",tier:"mid",us:["mabokids.com"],uk:["Very limited"]},
+  {name:"Maison Mangostan",origin:"Spain",region:"Europe",dot:"green",price:"$40–$130",tier:"mid",us:["maisonmangostan.com","Maisonette"],uk:["Smallable","My Mini Wardrobe"]},
+  {name:"Maison Tadaboum",origin:"France",region:"Europe",dot:"blue",price:"$35–$120",tier:"mid",us:["maisontadaboum.com","Maisonette"],uk:["Smallable","My Mini Wardrobe"]},
+  {name:"Milkteeth",origin:"UK",region:"Europe",dot:"pink",price:"$30–$100",tier:"mid",us:["Maisonette"],uk:["milkteeth.co.uk","My Mini Wardrobe"]},
+  {name:"Mini Rodini",origin:"Sweden",region:"Scandinavia",dot:"teal",price:"$35–$155",tier:"mid",us:["minirodini.com","Maisonette","Garland & Fox","Nordstrom","Ladida","Little-ish"],uk:["minirodini.com","My Mini Wardrobe","Smallable","Childrensalon","Junior Edition","Petite Belle"]},
+  {name:"Misha and Puff",origin:"USA",region:"US",dot:"coral",price:"$60–$220",tier:"luxury",us:["mishaandpuff.com","Garland & Fox","Maisonette","Ladida"],uk:["mishaandpuff.com","My Mini Wardrobe","Smallable","Junior Edition","Petite Belle"]},
+  {name:"Molo",origin:"Denmark",region:"Scandinavia",dot:"blue",price:"$25–$100",tier:"budget",us:["molokids.com","Maisonette","Nordstrom"],uk:["molokids.com","Smallable","Childrensalon"]},
+  {name:"Mon Coeur",origin:"USA",region:"US",dot:"green",price:"$25–$80",tier:"budget",us:["moncoeur.com"],uk:["Limited"]},
+  {name:"Nadadelazoos",origin:"Spain",region:"Europe",dot:"amber",price:"$40–$130",tier:"mid",us:["Maisonette","Garland & Fox"],uk:["Smallable","My Mini Wardrobe","Petite Belle"]},
+  {name:"Raspberry Republic",origin:"Lithuania",region:"Europe",dot:"coral",price:"$30–$100",tier:"mid",us:["raspberryrepublic.eu"],uk:["raspberryrepublic.eu","Smallable"]},
+  {name:"Romey Loves Lulu",origin:"USA",region:"US",dot:"purple",price:"$30–$90",tier:"mid",us:["romeyloveslulu.com","JellyBeanz Kids"],uk:["Petite Belle"]},
+  {name:"Rylee & Cru",origin:"USA",region:"US",dot:"pink",price:"$28–$95",tier:"mid",us:["ryleeandcru.com","Maisonette","Garnet Hill Kids"],uk:["Smallable","My Mini Wardrobe","Junior Edition"]},
+  {name:"Sauce Mini",origin:"Australia",region:"Australia",dot:"teal",price:"$30–$90",tier:"mid",us:["sauceclothing.com.au"],uk:["Limited"]},
+  {name:"Sissel Edelbo",origin:"Denmark",region:"Scandinavia",dot:"amber",price:"$40–$130",tier:"mid",us:["sisseledelbo.com"],uk:["sisseledelbo.com","Smallable"]},
+  {name:"Small Swim Club",origin:"Australia",region:"Australia",dot:"blue",price:"$30–$80",tier:"mid",us:["smallswimclub.com"],uk:["smallswimclub.com"]},
+  {name:"Smafolk",origin:"Denmark",region:"Scandinavia",dot:"green",price:"$25–$80",tier:"budget",us:["smafolk.com","Maisonette"],uk:["smafolk.com","Smallable","Childrensalon"]},
+  {name:"Spicy Dugong",origin:"Australia",region:"Australia",dot:"coral",price:"$25–$75",tier:"budget",us:["spicydugong.com"],uk:["Limited"]},
+  {name:"Sunday Siblings",origin:"Australia",region:"Australia",dot:"purple",price:"$30–$100",tier:"mid",us:["sundaysiblings.com.au"],uk:["Limited"]},
+  {name:"The Campamento",origin:"Spain",region:"Europe",dot:"pink",price:"$35–$130",tier:"mid",us:["thecampamento.es","Maisonette","Garland & Fox","JellyBeanz Kids"],uk:["thecampamento.es","Smallable","My Mini Wardrobe","Petite Belle"]},
+  {name:"The New Society",origin:"Spain",region:"Europe",dot:"teal",price:"$40–$150",tier:"mid",us:["thenewsociety.com","Maisonette","Garland & Fox"],uk:["thenewsociety.com","Smallable","Childrensalon"]},
+  {name:"Tia Cibani",origin:"USA",region:"US",dot:"amber",price:"$50–$180",tier:"mid",us:["tiacibani.com","Garland & Fox","Maisonette"],uk:["Limited"]},
+  {name:"Tinycottons",origin:"Spain",region:"Europe",dot:"blue",price:"$25–$110",tier:"mid",us:["tinycottons.com","Maisonette","Garland & Fox"],uk:["tinycottons.com","Smallable","Junior Edition"]},
+  {name:"Vii & Co",origin:"Netherlands",region:"Europe",dot:"green",price:"$30–$100",tier:"mid",us:["viiandco.com"],uk:["Smallable","viiandco.com"]},
+  {name:"Weekend House Kids",origin:"Spain",region:"Europe",dot:"coral",price:"$35–$120",tier:"mid",us:["weekendhousekids.com","Maisonette","JellyBeanz Kids"],uk:["Smallable","My Mini Wardrobe","Petite Belle"]},
+  {name:"Wylde The Label",origin:"Australia",region:"Australia",dot:"amber",price:"$30–$90",tier:"mid",us:["wyldethelabel.com"],uk:["Limited"]},
+  {name:"Ziggy Zaga",origin:"South Africa",region:"Europe",dot:"purple",price:"$25–$80",tier:"budget",us:["ziggyzaga.com"],uk:["Smallable","ziggyzaga.com"]},
+];
+
+const SHOPS = [
+  {name:"Junior Edition",region:"UK",dot:"purple",url:"junioredition.com",location:"Brighton, UK",ships:"Ships worldwide",desc:"Family-owned concept store in Brighton focused on small-batch, ethical kids brands. One of the best UK independents.",brands:["Bobo Choses","Mini Rodini","Misha & Puff","Rylee & Cru","Apolina","Tinycottons","Konges Sløjd","Mabli","Kalinka","Fish & Kids","Jellymallow"]},
+  {name:"Petite Belle",region:"UK",dot:"pink",url:"petite-belle.com",location:"UK (online)",ships:"Ships worldwide",desc:"Award-winning UK boutique specialising in sustainable and ethical kids brands. Strong on European independents.",brands:["Bobo Choses","Mini Rodini","Misha & Puff","Jellymallow","Hugo Loves Tiki","Fish & Kids","Nadadelazoos","Romey Loves Lulu","Weekend House Kids","The Campamento"]},
+  {name:"My Mini Wardrobe",region:"UK",dot:"purple",url:"myminiwardrobe.com",location:"UK (online)",ships:"UK + international",desc:"Major UK independent kids boutique with an extensive range of European designer brands.",brands:["Bobo Choses","Mini Rodini","Misha & Puff","Donsje","Tinycottons","Konges Sløjd","Nadadelazoos","The New Society","Weekend House Kids"]},
+  {name:"Whoopi Kids",region:"US",dot:"coral",url:"whoopikids.com",location:"Brooklyn, NY",ships:"US shipping",desc:"Brooklyn boutique specialising in globally-sourced, well-made kids clothing. Known for Spanish and European brands.",brands:["Bobo Choses","Mini Rodini","The Campamento","Fresh Dinosaurs","Tinycottons"]},
+  {name:"Little-ish",region:"US",dot:"teal",url:"shop.little-ish.com",location:"US (online)",ships:"Free US shipping",desc:"Curated children's lifestyle store devoted to timeless and sustainable brands. Free US shipping.",brands:["Bobo Choses","Mini Rodini","Konges Sløjd","Tinycottons","Misha & Puff"]},
+  {name:"Ladida",region:"US",dot:"amber",url:"ladida.com",location:"US (online)",ships:"US shipping",desc:"One of the largest curated selections of designer children's clothing online in the US — newborn through teen.",brands:["Bobo Choses","Mini Rodini","Misha & Puff","Arsène et les Pipelettes","The Campamento","Tinycottons"]},
+  {name:"JellyBeanz Kids",region:"US",dot:"blue",url:"jellybeanzkids.com",location:"US (online)",ships:"US shipping",desc:"Luxury boutique childrenswear with a wide range of independent European and global brands.",brands:["Bobo Choses","Mini Rodini","Kalinka","Jellymallow","The Campamento","Weekend House Kids","Romey Loves Lulu"]},
+  {name:"Wilkies",region:"UK",dot:"green",url:"wilkies.co.uk",location:"Scotland (6 stores)",ships:"UK shipping",desc:"Established Scottish fashion retailer since 1898 with 6 stores. Kids range carried in select stores.",brands:["Molo","Konges Sløjd","Smafolk","Select European kids brands"]},
+  {name:"Tiptoe Boutique",region:"US",dot:"coral",url:"tiptoeboutique.com",location:"Pomona, NY",ships:"US + in-store",desc:"Stylish kids and teen boutique blending timeless classics with premium emerging designers.",brands:["Mini Rodini","Bobo Choses","Fresh Dinosaurs","Select boutique brands"]},
+  {name:"Garland & Fox",region:"US",dot:"teal",url:"garlandandfox.com",location:"US (online)",ships:"US shipping",desc:"Well-curated US boutique carrying a strong selection of independent European kids brands.",brands:["Bobo Choses","Mini Rodini","Misha & Puff","Ace and Jig","Donsje","Tia Cibani","The New Society"]},
+  {name:"Maisonette",region:"US",dot:"amber",url:"maisonette.com",location:"US (online)",ships:"US shipping",desc:"Large curated US kids marketplace. One of the broadest selections of European kids brands in the US.",brands:["Bobo Choses","Mini Rodini","Misha & Puff","Konges Sløjd","Donsje","The New Society","Rylee & Cru","Smafolk","Molo","Tinycottons"]},
+  {name:"Smallable",region:"UK",dot:"blue",url:"smallable.com",location:"Paris, France",ships:"Ships to US + UK",desc:"Go-to European family concept store. Enormous selection of global kids brands shipped internationally.",brands:["Bobo Choses","Mini Rodini","Tinycottons","Weekend House Kids","Fresh Dinosaurs","Konges Sløjd","The New Society","Molo","Fish & Kids","Nadadelazoos"]},
+];
+
+let bstHistory=[], alerts=[], watchlist=[], filteredBrands=[...BRANDS], filteredShops=[...SHOPS];
+
+function getKey(){return document.getElementById('api-key-input')&&document.getElementById('api-key-input').value.trim()||window.ANTHROPIC_KEY||'';}
+function saveKey(){const k=document.getElementById('api-key-input').value.trim();window.ANTHROPIC_KEY=k;document.getElementById('key-status').textContent=k?'Key set':'';;}
+
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',['wiki','shops','alerts','bst','watchlist'][i]===t));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(t).classList.add('active');
+}
+
+function filterBrands(){
+  const q=document.getElementById('search').value.toLowerCase();
+  const r=document.getElementById('rf').value, p=document.getElementById('pf').value;
+  filteredBrands=BRANDS.filter(b=>(!q||b.name.toLowerCase().includes(q)||b.origin.toLowerCase().includes(q))&&(r==='all'||b.region===r)&&(p==='all'||b.tier===p));
+  document.getElementById('brand-count').textContent=filteredBrands.length+' of '+BRANDS.length;
+  renderBrands();
+}
+
+function renderBrands(){
+  const g=document.getElementById('brand-grid');
+  if(!filteredBrands.length){g.innerHTML='<p style="font-size:13px;color:var(--text3);padding:1rem 0;">No brands match.</p>';return;}
+  g.innerHTML=filteredBrands.map(b=>{
+    const d=DC[b.dot]||DC.gray;
+    const i2=b.name.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+    return `<div class="card"><div class="brand-header"><div class="dot" style="background:${d.bg};color:${d.c};">${i2}</div><div><div class="brand-name">${b.name}</div><div class="brand-meta">${b.origin} &middot; ${b.region}</div></div></div>
+    <div class="rlabel">&#127482;&#127480; US retailers</div><div class="rtags">${b.us.map(r=>`<span class="rtag">${r}</span>`).join('')}</div>
+    <div class="rlabel">&#127468;&#127463; UK retailers</div><div class="rtags">${b.uk.map(r=>`<span class="rtag">${r}</span>`).join('')}</div>
+    <div class="price-row"><span>${b.price}</span><button class="small-btn" onclick="bstJump('${b.name}')">BST price &#8599;</button></div></div>`;
+  }).join('');
+}
+
+function filterShops(){
+  const q=document.getElementById('shop-search').value.toLowerCase();
+  const r=document.getElementById('shop-region').value;
+  filteredShops=SHOPS.filter(s=>{
+    const matchR=r==='all'||s.region===r;
+    const matchQ=!q||s.name.toLowerCase().includes(q)||s.brands.some(b=>b.toLowerCase().includes(q))||s.location.toLowerCase().includes(q);
+    return matchR&&matchQ;
+  });
+  renderShops();
+}
+
+function renderShops(){
+  const g=document.getElementById('shop-grid');
+  if(!filteredShops.length){g.innerHTML='<p style="font-size:13px;color:var(--text3);padding:1rem 0;">No shops match.</p>';return;}
+  g.innerHTML=filteredShops.map(s=>{
+    const d=DC[s.dot]||DC.gray;
+    const i2=s.name.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+    const flag=s.region==='US'?'&#127482;&#127480;':'&#127468;&#127463;';
+    return `<div class="card"><div class="brand-header"><div class="sq-dot" style="background:${d.bg};color:${d.c};">${i2}</div><div><div class="brand-name">${s.name}</div><div class="brand-meta">${flag} ${s.location}</div></div></div>
+    <p style="font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:8px;">${s.desc}</p>
+    <div class="rlabel">Carries</div><div class="brand-pills">${s.brands.map(b=>`<span class="bpill">${b}</span>`).join('')}</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);">
+      <a href="https://${s.url}" class="shop-link" target="_blank" rel="noopener">${s.url} &#8599;</a>
+      <span class="ships-badge">${s.ships}</span>
+    </div></div>`;
+  }).join('');
+}
+
+function bstJump(name){switchTab('bst');document.getElementById('bst-input').value=name+' ';document.getElementById('bst-input').focus();}
+
+function addAlert(){
+  const name=document.getElementById('alert-input').value.trim();
+  const region=document.getElementById('alert-region').value;
+  if(!name)return;
+  alerts.push({name,region,status:'pending',result:''});
+  document.getElementById('alert-input').value='';
+  renderAlerts();
+}
+
+function renderAlerts(){
+  const list=document.getElementById('alert-list');
+  if(!alerts.length){list.innerHTML='<p style="font-size:12px;color:var(--text3);">No alerts yet.</p>';return;}
+  list.innerHTML=alerts.map((a,i)=>`<div class="alert-card">
+    <div style="flex:1;min-width:0;">
+      <div style="font-size:13px;font-weight:500;">${a.name}</div>
+      <div style="font-size:11px;color:var(--text2);">${a.region==='both'?'US + UK':a.region==='US'?'US':'UK'}</div>
+      ${a.result?`<div style="font-size:11px;color:var(--text2);margin-top:4px;">${a.result}</div>`:''}
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+      <span class="ast ${a.status==='pending'?'s-p':a.status==='checking'?'s-c':a.status==='sale'?'s-s':'s-o'}">${a.status==='pending'?'Not checked':a.status==='checking'?'Checking...':a.status==='sale'?'On sale!':'No sale'}</span>
+      <button class="small-btn" onclick="checkAlert(${i})">Check now</button>
+      <button class="rm" onclick="alerts.splice(${i},1);renderAlerts();">&times;</button>
+    </div>
+  </div>`).join('');
+}
+
+async function checkAlert(i){
+  const key=getKey();if(!key){alert('Please add your Anthropic API key in the BST Valuation tab.');return;}
+  alerts[i].status='checking';alerts[i].result='';renderAlerts();
+  const a=alerts[i];
+  const reg=a.region==='both'?'US and UK':a.region;
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:300,tools:[{type:"web_search_20250305",name:"web_search"}],
+        messages:[{role:"user",content:`Search for current sales or discount codes for "${a.name}" kids clothing in ${reg}. Is there a sale? If yes, what and where? 2-3 sentences max.`}]})});
+    const data=await res.json();
+    const text=data.content.filter(b=>b.type==='text').map(b=>b.text).join(' ').trim();
+    const hasSale=/sale|discount|\d+%\s*off|promo|code|deal|clearance/i.test(text);
+    alerts[i].status=hasSale?'sale':'ok';
+    alerts[i].result=text||'No current sale found.';
+  }catch(e){alerts[i].status='ok';alerts[i].result='Check failed — try again.';}
+  renderAlerts();
+}
+
+function bstQ(text){document.getElementById('bst-input').value=text;sendBst();}
+
+async function sendBst(){
+  const key=getKey();
+  if(!key){alert('Please add your Anthropic API key above to use BST valuation.');return;}
+  const input=document.getElementById('bst-input');
+  const text=input.value.trim();if(!text)return;
+  input.value='';
+  const chat=document.getElementById('bst-chat');
+  bstHistory.push({role:'user',content:text});
+  const uD=document.createElement('div');uD.className='msg user';uD.textContent=text;chat.appendChild(uD);
+  const lD=document.createElement('div');lD.className='msg loading';lD.textContent='Searching sold comps...';chat.appendChild(lD);
+  chat.scrollTop=chat.scrollHeight;
+  const sys=`You are a BST (Buy/Sell/Trade) pricing expert for children's clothing covering boutique/independent kids brands popular on Facebook BST groups, Poshmark, Mercari, eBay. You know Bobo Choses, Mini Rodini, Misha and Puff, Rylee & Cru, The New Society, Konges Slojd, The Campamento, Weekend House Kids, Jellymallow, Kalinka, Tinycottons and similar. Search for recent sold comps. Give a realistic BST price range based on condition: NWT, EUC, GUC, VGUC, PLAY. Note if item is sought-after. Keep to 2-4 sentences plus price range.`;
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",
+      headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:500,system:sys,tools:[{type:"web_search_20250305",name:"web_search"}],messages:bstHistory})});
+    const data=await res.json();
+    const reply=data.content.filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();
+    bstHistory.push({role:'assistant',content:reply});
+    lD.className='msg assistant';
+    lD.textContent=reply||'No clear comps found — try adding the specific print name, year, or size.';
+  }catch(e){lD.className='msg assistant';lD.textContent='Search failed — please try again.';}
+  chat.scrollTop=chat.scrollHeight;
+}
+
+function addWL(){
+  const brand=document.getElementById('wl-brand').value.trim();
+  const item=document.getElementById('wl-item').value.trim();
+  const size=document.getElementById('wl-size').value.trim();
+  if(!brand||!item)return;
+  watchlist.push({brand,item,size,added:new Date().toLocaleDateString()});
+  ['wl-brand','wl-item','wl-size'].forEach(id=>document.getElementById(id).value='');
+  renderWL();
+}
+
+function renderWL(){
+  const list=document.getElementById('wl-list'),empty=document.getElementById('wl-empty');
+  if(!watchlist.length){list.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  list.innerHTML=`<div class="card">${watchlist.map((w,i)=>`<div class="wl-item"><div><div style="font-size:13px;font-weight:500;">${w.brand} &mdash; ${w.item}</div><div style="font-size:11px;color:var(--text2);">${w.size?'Size: '+w.size+' &middot; ':''}Added ${w.added}</div></div><div style="display:flex;gap:6px;flex-shrink:0;"><button class="small-btn" onclick="bstJump('${w.brand} ${w.item}')">Price &#8599;</button><button class="rm" onclick="watchlist.splice(${i},1);renderWL();">&times;</button></div></div>`).join('')}</div>`;
+}
+
+filterBrands();
+filterShops();
+renderAlerts();
+renderWL();
+document.getElementById('brand-count').textContent=BRANDS.length+' brands';
+</script>
+</body>
+</html>
